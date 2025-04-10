@@ -2,25 +2,29 @@
 
 Checkin is the term used to upload complete models to a BIMserver. Because there are several ways to do it, and because it might not be very intuitive this page intends to clarify a few things.
 
-# Usual way
 
-The usual way would be to call the [checkin method](https://github.com/opensourceBIM/BIMserver/blob/master/PluginBase/src/org/bimserver/shared/interfaces/ServiceInterface.java#L534-L553) on the ServiceInterface. Just look at the documentation for the method. It will return a topicId/checkinId, of which the use is explained [here](#TopicId).
+# JSON API
 
-If you are using JSON, you'll have to encode the actual data (the ``data`` argument) in base64. Because of this, using this method is not the most efficient way of checking-in a file in BIMserver. It is however the most consistent way, because this call works just like all other (300) BIMserver calls.
+The usual way would be to call the [checkin method](https://github.com/opensourceBIM/BIMserver/blob/master/PluginBase/src/org/bimserver/shared/interfaces/ServiceInterface.java#L534-L553) on the ServiceInterface. Just look at the documentation for the method. It will return a `topicId`/`checkinId`, of which the use is explained [here](#TopicId).
+
+When using JSON API, data argument must be encoded in base64. While this method may not be the most efficient way to check in a file on BIMserver due to the encoding requirement, it remains the most consistent, as it follows the same structure as all other (300+) BIMserver calls.
 
 Any immediate exception will be in the return message as well, just as all other calls to BIMserver. See section about exceptions in the [JSON API](JSON-API#exception) for the JSON interface.
 
-# Other way
+# UploadServlet (/upload)
 
-Because of the overhead of the different implementations of the Service Interfaces (SOAP, PB, JSON) and because of the nature of the checkin method (pushing a lot of data, which makes streaming more suitable) there is another way. You can (HTTP) POST the data to ```/upload```. The required fields are:
+Due to the overhead associated with different implementations of the Service Interfaces (SOAP, PB, JSON) and the nature of the check-in method (which involves transferring large amounts of data, making streaming a more suitable approach), an alternative method is available.   
+
+You can send a ``POST`` request to ``/upload`` via HTTP. Below are the parameters that need to be included in the request body. The body should be formatted as form-data/ multipart:
+
 ```
-token: The token you are using, this is the token you get from calling login
-deserializerOid: Id of the deserializer you want to use
-comment: A comment for this checkin
-merge: Whether to merge or not (not working properly, just keep it to false)
-poid: Id of the project
-sync: Whether to call this synchronous or not
-file: The actual data of the file you are uploading, make sure this is the last field
+token:              // The token you are using, this is the token you get from calling login
+deserializerOid:    // Id of the deserializer you want to use
+comment:            // A comment for this checkin
+merge:              // Whether to merge or not (not working properly, just keep it to false)
+poid:               // Id of the project
+sync:               // Whether to call this synchronous or not
+file:               // The actual data of the file you are uploading, make sure this is the last field
 ```
 
 The upload servlet will return a bit of json, the structure:
