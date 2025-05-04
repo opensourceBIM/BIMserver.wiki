@@ -261,19 +261,19 @@ IfcProject
 
 For every object, the spatial containment and aggregation tree will be "walked" all the way up. This automatically includes the IfcProject.
 
-## stdlib: OwnerHistory
+## OwnerHistory
 
 For every object, the OwnerHistory will be included.
 
-## stdlib: Representation
+## Representation
 
 For every object the Representation will be included. This can be a very large network/tree of objects. Representation is what gives object geometry in a 3D viewer.
 
-## stdlib: ObjectPlacement
+## ObjectPlacement
 
 This makes sure that all objects will also include their placement, which puts the object's geometry in the right place.
 
-## stdlib: AllProperties
+## AllProperties
 
 For every object, all its referenced property set and properties are included.
 
