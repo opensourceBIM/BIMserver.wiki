@@ -13,9 +13,10 @@ user@local:~$ certbot certonly --standalone      # generate SSL certificate (int
 user@local:~$ systemctl list-timers              # check automatic renewal
 user@local:~$ chgrp tomcat /etc/letsencrypt/live/opensourcebim.org/privkey.pem  # own private key by group tomcat
 user@local:~$ chmod g+r /etc/letsencrypt/live/opensourcebim.org/privkey.pem     # allow group to read private key
+user@local:~$ chmod +rx /etc/letsencrypt/live /etc/letsencrypt/archive          # allow anyone to read key folders (may already be set)
 ```
 
-By default, read-access to the private key is restricted to root only which is not sufficient for Tomcat, as it does not allow for a dedicated startup phase with elevated permissions for sensible operations. Certbot picks up any modified permissions upon renewal.
+By default, read-access to the private key is restricted to root only which is not sufficient for Tomcat, as it does not allow for a dedicated startup phase with elevated permissions for sensible operations. Certbot picks up any modified permissions upon renewal. As an alternative a post-renewal hook script could copy the key and change permissions, e.g. in /opt/tomcat/conf.
 
 
 ## Configuration
