@@ -10,9 +10,9 @@ Basic Ubuntu configuration
 First, configure and update the operating system if necessary.
 
 ```bash
-user@local:~$ apt-get update                             # update package list 
-user@local:~$ apt-get upgrade                            # update installed packages to latest version
-user@local:~$ apt-get install wget unzip default-jre     # install necessary packages
+user@local:~$ apt update                             # update package list 
+user@local:~$ apt upgrade                            # update installed packages to latest version
+user@local:~$ apt install wget unzip default-jre     # install necessary packages
 ```
 
 ### Proxy note
