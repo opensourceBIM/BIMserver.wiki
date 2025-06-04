@@ -40,10 +40,10 @@ We will create home directories for BIMserver and Tomcat in the `/var` directory
 
 ```sh
 user@local:~$ useradd -s /sbin/nologin tomcat         # dedicated user for tomcat without shell access
-user@local:~$ mkdir /var/bimserver/home               # create bimserver home (
+user@local:~$ mkdir -p /var/bimserver/home            # create bimserver home (including parent directory)
 user@local:~$ mkdir /var/tomcat                       # create Tomcat home directory for the Tomcat user
-user@local:~$ chown -R tomcat:tomcat /var/bimserver/  # assign ownership to tomcat user and group
-user@local:~$ chown -R tomcat:tomcat /var/tomcat/     # assign ownership to tomcat user and group
+user@local:~$ chown -R tomcat:tomcat /var/bimserver   # assign ownership to tomcat user and group
+user@local:~$ chown -R tomcat:tomcat /var/tomcat      # assign ownership to tomcat user and group
 user@local:~$ vim /etc/passwd                         # edit to set Tomcat home (see below)
 ```
 
@@ -60,6 +60,8 @@ If you want to have multiple BIMserver home later, you can create a new home dir
 Install and configure Tomcat
 --------------------
 
+Tomcat 9 download: <https://tomcat.apache.org/download-90.cgi>
+
 ```sh
 user@local:~$ wget [link of tomcat.zip]             # Download tomcat (Make sure you replace this with the latest release!)
 user@local:~$ mv apache-tomcat-9.0.93.zip /opt/     # move to opt folder (folder for additional software installations)
@@ -70,17 +72,18 @@ user@local:/opt$ chmod u+x tomcat9/bin/*.sh         # make scripts executable
 user@local:/opt$ chown -R tomcat:tomcat tomcat9     # assign ownership to tomcat user and group
 ```
 
-Remove unnecessary directories and contained files:
-
-```sh
-user@local:/opt/tomcat9/webapps$ rm -r ROOT manager host-manager docs examples
-```
-
 Start and stop tomcat:
 
 ```sh
 user@local:~$ sudo -u tomcat /opt/tomcat9/bin/startup.sh   # start tomcat under dedicated user
 user@local:~$ sudo /opt/tomcat9/bin/shutdown.sh            # stop tomcat
+```
+Now you should be able see the default applications via port 8080 when Tomcat is running.
+
+Remove unnecessary directories and contained files (default applications):
+
+```sh
+user@local:/opt/tomcat9/webapps$ rm -r ROOT manager host-manager docs examples
 ```
 
 Adjust memory settings (see [Heap size considerations](#considerations-for-choosing-the-heap-size)):
@@ -120,12 +123,16 @@ User=tomcat
 Group=tomcat
 ExecStart=/opt/tomcat9/bin/startup.sh
 ExecStop=/opt/tomcat9/bin/shutdown.sh
+Environment="CATALINA_OPTS=-Xmx8G"
 Restart=always
 RestartSec=30
 
 [Install]
 WantedBy=multi-user.target
 ````
+
+If you include CATALINA_OPTS via setting Environment in the tomcat.service configuration like above, then you don't need the setenv.sh.
+
 
 
 Deploy and configure BIMserver
