@@ -18,6 +18,11 @@ user@local:~$ chmod +rx /etc/letsencrypt/live /etc/letsencrypt/archive          
 
 By default, read-access to the private key is restricted to root only which is not sufficient for Tomcat, as it does not allow for a dedicated startup phase with elevated permissions for sensible operations. Certbot picks up any modified permissions upon renewal. As an alternative a post-renewal hook script could copy the key and change permissions, e.g. in /opt/tomcat/conf.
 
+Tomcat needs to reload certificates after renewal. Add script to restart Tomcat in `/etc/letsencrypt/renewal-hooks/post/` and make it executable for certbot (which should be running as root).
+
+```sh
+sudo systemctl restart tomcat
+```
 
 ## Configuration
 
